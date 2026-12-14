@@ -1,0 +1,19 @@
+name: Automation Tests
+
+on: [push, pull_request]           # WHEN: every push and pull request
+
+jobs:
+  test:
+    runs-on: ubuntu-latest         # WHERE: a fresh Linux machine from GitHub
+    steps:
+      - uses: actions/checkout@v4              # 1. download your code
+      - uses: actions/setup-python@v5          # 2. install Python
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt   # 3. install packages
+      - run: pytest -m "smoke or api" --headless --html=reports/report.html --self-contained-html
+      - uses: actions/upload-artifact@v4       # 4. save the report
+        if: always()                           #    even if tests fail
+        with:
+          name: test-report
+          path: reports/
